@@ -122,6 +122,18 @@ def test_missing_trailing_zero_raises():
         bson.decode_document(broken)
 
 
+def test_negative_string_length_raises():
+    data = doc(elem(0x02, "s", struct.pack("<i", -1) + b""))
+    with pytest.raises(CorruptDatabase):
+        bson.decode_document(data)
+
+
+def test_negative_binary_length_raises():
+    data = doc(elem(0x05, "b", struct.pack("<i", -1) + b"\x00"))
+    with pytest.raises(CorruptDatabase):
+        bson.decode_document(data)
+
+
 def test_decode_at_offset():
     data = b"\xde\xad" + doc(elem(0x10, "a", struct.pack("<i", 7)))
     assert bson.decode_document(data, offset=2) == {"a": 7}

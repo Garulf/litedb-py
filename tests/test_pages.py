@@ -74,6 +74,15 @@ def test_v5_file_rejected_with_clear_message():
         parse_header_page(make_header_page(version=8))
 
 
+def test_real_v5_layout_rejected_as_unsupported():
+    page = bytearray(PAGE_SIZE)
+    struct.pack_into("<IBIIHH", page, 0, 0, 1, EMPTY_PAGE_ID, EMPTY_PAGE_ID, 1, 0)
+    page[32:59] = b"** This is a LiteDB file **"
+    page[59] = 8
+    with pytest.raises(UnsupportedVersion, match="v5"):
+        parse_header_page(bytes(page))
+
+
 def test_other_version_rejected():
     with pytest.raises(UnsupportedVersion):
         parse_header_page(make_header_page(version=6))

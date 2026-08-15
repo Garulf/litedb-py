@@ -48,6 +48,10 @@ def read_page_header(page: bytes) -> PageHeader:
 
 def parse_header_page(page: bytes) -> HeaderPage:
     if page[25:52] != _HEADER_INFO:
+        if page[32:59] == _HEADER_INFO:
+            raise UnsupportedVersion(
+                f"file version {page[59]} (LiteDB v5 format, not supported)"
+            )
         raise NotALiteDbFile("missing LiteDB header signature")
     version = page[52]
     if version != _FILE_VERSION:

@@ -59,6 +59,8 @@ def _read_value(type_byte: int, data: bytes, pos: int):
         return struct.unpack_from("<d", data, pos)[0], pos + 8
     if type_byte == 0x02:
         (n,) = struct.unpack_from("<i", data, pos)
+        if n < 1:
+            raise CorruptDatabase(f"invalid string length {n}")
         return data[pos + 4 : pos + 3 + n].decode("utf-8"), pos + 4 + n
     if type_byte == 0x03:
         return _read_document(data, pos)
@@ -67,6 +69,8 @@ def _read_value(type_byte: int, data: bytes, pos: int):
         return list(document.values()), pos
     if type_byte == 0x05:
         (n,) = struct.unpack_from("<i", data, pos)
+        if n < 0:
+            raise CorruptDatabase(f"invalid binary length {n}")
         subtype = data[pos + 4]
         raw = bytes(data[pos + 5 : pos + 5 + n])
         pos += 5 + n

@@ -13,8 +13,10 @@ from .errors import CorruptDatabase
 from .pages import (
     EMPTY_PAGE_ID,
     PAGE_COLLECTION,
+    PAGE_DATA,
     PAGE_EXTEND,
     PAGE_HEADER_SIZE,
+    PAGE_INDEX,
     PAGE_SIZE,
     parse_header_page,
     read_page_address,
@@ -74,10 +76,14 @@ class LiteFile:
 
     def iter_pk_nodes(self, info: CollectionInfo):
         node = self._node(info.pk_head)
+        visited = {info.pk_head}
         while node.next0[0] != EMPTY_PAGE_ID:
             address = node.next0
             if address == info.pk_tail or address == info.pk_head:
                 return
+            if address in visited:
+                raise CorruptDatabase(f"index cycle detected at node {address}")
+            visited.add(address)
             node = self._node(address)
             yield node
 
@@ -85,6 +91,8 @@ class LiteFile:
         page_id, wanted = data_block_address
         page = self.page(page_id)
         header = read_page_header(page)
+        if header.page_type != PAGE_DATA:
+            raise CorruptDatabase(f"expected data page at {page_id}, got type {header.page_type}")
         pos = PAGE_HEADER_SIZE
         for _ in range(header.item_count):
             block_index, extend_page_id, size = struct.unpack_from("<HIH", page, pos)
@@ -99,7 +107,11 @@ class LiteFile:
 
     def _read_extend_chain(self, page_id: int) -> bytes:
         chunks = []
+        visited = set()
         while page_id != EMPTY_PAGE_ID:
+            if page_id in visited:
+                raise CorruptDatabase(f"extend page cycle detected at page {page_id}")
+            visited.add(page_id)
             page = self.page(page_id)
             header = read_page_header(page)
             if header.page_type != PAGE_EXTEND:
@@ -122,6 +134,8 @@ class LiteFile:
 
 def _parse_index_page(page: bytes) -> dict:
     header = read_page_header(page)
+    if header.page_type != PAGE_INDEX:
+        raise CorruptDatabase(f"expected index page at {header.page_id}, got type {header.page_type}")
     nodes = {}
     pos = PAGE_HEADER_SIZE
     for _ in range(header.item_count):
