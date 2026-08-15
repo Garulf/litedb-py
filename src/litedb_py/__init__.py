@@ -1,5 +1,4 @@
-__version__ = "0.1.0"
-
+from .database import Collection, LiteDatabase
 from .errors import (
     CorruptDatabase,
     EncryptedDatabase,
@@ -8,7 +7,11 @@ from .errors import (
     UnsupportedVersion,
 )
 
+__version__ = "0.1.0"
+
 __all__ = [
+    "LiteDatabase",
+    "Collection",
     "LiteDbError",
     "NotALiteDbFile",
     "UnsupportedVersion",
