@@ -1,0 +1,12 @@
+# readwright configuration. All keys are optional; autodetected values are shown.
+# Keys: template, templates, output, strict, allow_exec, screenshots{dir,width,style}, badges,
+#       badges_style, badges_custom, donate, donate_handles, related, project{...}, vars.
+# Run `readwright badges` / `readwright blocks` to list badge presets and template blocks.
+project:
+  name: litedb-py
+  owner: Garulf
+  repo: litedb-py
+  tagline: Pure-Python read-only parser for LiteDB v4 database files
+  pypi: litedb-py
+  license: MIT
+badges: [pypi, python, license, pre-commit]
